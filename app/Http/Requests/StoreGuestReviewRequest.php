@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreGuestReviewRequest extends FormRequest
 {
@@ -16,10 +15,25 @@ class StoreGuestReviewRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $merged = [];
+
         foreach (['name', 'body'] as $field) {
             if (is_string($this->input($field))) {
-                $this->merge([$field => trim($this->input($field))]);
+                $merged[$field] = trim($this->input($field));
             }
+        }
+
+        if (!$this->filled('rating') && $this->filled('sentiment')) {
+            $sentiment = $this->input('sentiment');
+            if ($sentiment === 'positive') {
+                $merged['rating'] = 5;
+            } elseif ($sentiment === 'negative') {
+                $merged['rating'] = 2;
+            }
+        }
+
+        if (!empty($merged)) {
+            $this->merge($merged);
         }
     }
 
@@ -29,7 +43,7 @@ class StoreGuestReviewRequest extends FormRequest
             'submission_id' => ['required', 'uuid'],
             'name' => ['required', 'string', 'min:2', 'max:80'],
             'body' => ['required', 'string', 'min:10', 'max:1500'],
-            'sentiment' => ['required', Rule::in(['positive', 'negative'])],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
             // Validasi isi/MIME file. SVG, GIF, dan file executable tidak diterima.
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072', 'dimensions:max_width=6000,max_height=6000'],
             'website' => ['prohibited'], // Honeypot: pengunjung manusia membiarkan kosong.
@@ -47,8 +61,10 @@ class StoreGuestReviewRequest extends FormRequest
             'body.string' => 'Ulasan harus berupa teks.',
             'body.min' => 'Ulasan minimal 10 karakter.',
             'body.max' => 'Ulasan maksimal 1.500 karakter.',
-            'sentiment.required' => 'Pilih pengalaman positif atau negatif.',
-            'sentiment.in' => 'Pilihan pengalaman tidak valid.',
+            'rating.required' => 'Pilih rating bintang 1 sampai 5.',
+            'rating.integer' => 'Pilihan rating bintang tidak valid.',
+            'rating.min' => 'Rating minimal 1 bintang.',
+            'rating.max' => 'Rating maksimal 5 bintang.',
             'photo.image' => 'Lampiran harus berupa gambar.',
             'photo.mimes' => 'Gunakan foto JPG, PNG, atau WebP.',
             'photo.max' => 'Ukuran foto maksimal 3 MB.',

@@ -23,7 +23,6 @@
             $photoPaths = ['images/fotokita/photo-01.jpg'];
         }
         $photos = array_map(fn($path) => asset($path), array_values($photoPaths));
-        $statistics = config('fotokita.statistics', []);
     @endphp
 
     <section class="hero relative" aria-labelledby="hero-title">
@@ -64,18 +63,6 @@
         </div>
         <div class="shell absolute bottom-7 left-0 right-0 flex items-center justify-between text-[9px] tracking-[.2em] text-muted"
             aria-hidden="true"><span>01 / MAKE A MEMORY</span><span>SCROLL TO EXPLORE ↓</span></div>
-    </section>
-
-    <section aria-label="FotoKita dalam angka" class="shell border-b border-accent/15 py-12 sm:py-14">
-        {{-- Data ilustrasi: sesuaikan angka dan klaim dengan data usaha sebelum dipublikasikan. --}}
-        <dl class="statistics grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-            @foreach ($statistics as $stat)
-                <div class="flex flex-col px-3 text-center">
-                    <dt class="order-2 mt-3 text-[10px] tracking-[.07em] text-muted">{{ $stat['label'] }}</dt>
-                    <dd class="serif stat-number order-1 text-accent">{{ $stat['value'] }}</dd>
-                </div>
-            @endforeach
-        </dl>
     </section>
 
     <section id="about" aria-labelledby="about-title" class="shell py-20 text-center sm:py-24">
@@ -179,27 +166,32 @@
                     <div><span class="review-summary-number"
                             data-count="total">{{ number_format($reviewFeed['summary']['total'], 0, ',', '.') }}</span><span>Total
                             ulasan</span></div>
-                    <div><span class="review-summary-number review-positive"
-                            data-count="positive">{{ number_format($reviewFeed['summary']['positive'], 0, ',', '.') }}</span><span>Positif</span>
+                    <div><span class="review-summary-number review-star-highlight"
+                            data-count="average">{{ $reviewFeed['summary']['average_label'] ?? '0,0' }} ★</span><span>Rata-rata
+                            rating</span>
                     </div>
-                    <div><span class="review-summary-number review-negative"
-                            data-count="negative">{{ number_format($reviewFeed['summary']['negative'], 0, ',', '.') }}</span><span>Negatif</span>
+                    <div><span class="review-summary-number review-positive"
+                            data-count="five_star">{{ number_format($reviewFeed['summary']['five_star'] ?? 0, 0, ',', '.') }}</span><span>Bintang
+                            5</span>
                     </div>
                 </div>
                 <div class="review-ratio">
                     <progress id="review-positive-meter" max="100"
-                        value="{{ $reviewFeed['summary']['positive_percentage'] }}"
-                        aria-label="Persentase ulasan positif"></progress>
+                        value="{{ $reviewFeed['summary']['rating_percentage'] ?? 0 }}"
+                        aria-label="Persentase kepuasan rata-rata bintang"></progress>
                     <p id="review-ratio-text">
-                        {{ $reviewFeed['summary']['total'] > 0 ? $reviewFeed['summary']['positive_percentage'] . '% ulasan positif' : 'Belum ada penilaian' }}
+                        {{ $reviewFeed['summary']['total'] > 0 ? 'Rata-rata ' . ($reviewFeed['summary']['average_label'] ?? '0,0') . '/5 bintang (' . ($reviewFeed['summary']['rating_percentage'] ?? 0) . '%)' : 'Belum ada penilaian' }}
                     </p>
                 </div>
-                <p class="review-summary-note">Kategori dipilih langsung oleh pengulas.</p>
+                <p class="review-summary-note">Rating bintang 1 – 5 diberikan langsung oleh pengulas.</p>
 
-                <div class="review-filters" role="group" aria-label="Filter ulasan" hidden>
+                <div class="review-filters" role="group" aria-label="Filter ulasan berdasarkan bintang" hidden>
                     <button type="button" data-review-filter="all" aria-pressed="true">Semua</button>
-                    <button type="button" data-review-filter="positive" aria-pressed="false">Positif</button>
-                    <button type="button" data-review-filter="negative" aria-pressed="false">Negatif</button>
+                    <button type="button" data-review-filter="5" aria-pressed="false">★ 5</button>
+                    <button type="button" data-review-filter="4" aria-pressed="false">★ 4</button>
+                    <button type="button" data-review-filter="3" aria-pressed="false">★ 3</button>
+                    <button type="button" data-review-filter="2" aria-pressed="false">★ 2</button>
+                    <button type="button" data-review-filter="1" aria-pressed="false">★ 1</button>
                 </div>
                 <p id="review-list-status" class="review-status" role="status" aria-live="polite"></p>
 
@@ -251,16 +243,38 @@
                 </noscript>
             </div>
 
+            @php
+                $editingReview = $editingReview ?? null;
+                $editingPhotoUrl = $editingReview?->photo_path
+                    ? \Illuminate\Support\Facades\Storage::disk('public')->url($editingReview->photo_path)
+                    : null;
+                // Form publik hanya untuk mengirim ulasan baru.
+                // Edit & hapus ulasan dilakukan admin melalui dashboard terpisah.
+                $ratingLabels = [
+                    1 => '1 Bintang — Kurang puas',
+                    2 => '2 Bintang — Cukup',
+                    3 => '3 Bintang — Baik',
+                    4 => '4 Bintang — Sangat puas',
+                    5 => '5 Bintang — Luar biasa!',
+                ];
+                $selectedRating = (int) old('rating', $editingReview?->rating ?? 0);
+                $initialBody = old('body', $editingReview?->body ?? '');
+                $selectedRating = (int) old('rating', 0);
+                $initialBody = old('body', '');
+            @endphp
             <div class="review-form-panel">
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <p class="eyebrow text-sand">Your story matters</p>
-                        <h3 class="serif mt-3 text-3xl">Bagaimana momenmu?</h3>
+                        <h3 class="serif mt-3 text-3xl" id="review-form-heading">
+                            {{ $editingReview ? 'Edit ulasanmu' : 'Bagaimana momenmu?' }}
+                        </h3>
+                        <h3 class="serif mt-3 text-3xl" id="review-form-heading">Bagaimana momenmu?</h3>
                     </div>
                     <span class="review-guest-label">Tanpa login</span>
                 </div>
-                <p class="muted mt-4 text-xs leading-6">Yang bikin senang, atau yang perlu kami perbaiki. Kami ingin
-                    mendengarnya.</p>
+                <p class="muted mt-4 text-xs leading-6">Yang bikin senang, atau yang perlu kami perbaiki. Berikan rating
+                    bintang 1 – 5 dan ceritakan pengalamanmu.</p>
 
                 <div id="review-feedback" class="review-feedback" role="status" aria-live="polite" tabindex="-1"
                     @if (!session('review_success') && !$errors->review->any()) hidden @endif>
@@ -271,9 +285,27 @@
                     @endif
                 </div>
 
+                <div id="review-edit-banner" class="review-edit-banner" @if (!$editingReview) hidden @endif>
+                    <span id="review-edit-label">
+                        @if ($editingReview)
+                            Mengedit ulasan dari <strong>{{ $editingReview->name }}</strong>
+                        @endif
+                    </span>
+                    <a href="{{ route('home') }}#review-form" id="review-cancel-edit" class="review-cancel-edit">Batal
+                        edit</a>
+                </div>
+
+                <form id="review-form"
+                    action="{{ $editingReview ? route('reviews.update', $editingReview) : route('reviews.store') }}"
+                    data-store-url="{{ route('reviews.store') }}"
+                    data-editing-id="{{ $editingReview?->id ?? '' }}"
+                    method="POST" enctype="multipart/form-data" class="mt-6">
                 <form id="review-form" action="{{ route('reviews.store') }}" method="POST"
                     enctype="multipart/form-data" class="mt-6">
                     @csrf
+                    <input type="hidden" name="_method" id="review-form-method" value="PUT"
+                        @if (!$editingReview) disabled @endif>
+                    <input type="hidden" name="remove_photo" id="review-remove-photo-flag" value="0">
                     <input type="hidden" name="submission_id"
                         value="{{ old('submission_id', (string) \Illuminate\Support\Str::uuid()) }}">
                     <div class="review-honeypot" aria-hidden="true"><label>Biarkan kosong<input type="text"
@@ -282,32 +314,53 @@
                         <label for="review-name" class="mb-2 block text-xs">Nama kamu <span
                                 class="text-sand">*</span></label>
                         <input id="review-name" name="name" class="form-field" type="text" autocomplete="name"
-                            required minlength="2" maxlength="80" value="{{ old('name') }}"
+                            required minlength="2" maxlength="80"
+                            value="{{ old('name', $editingReview?->name ?? '') }}"
+                            value="{{ old('name') }}"
                             placeholder="Nama yang ingin ditampilkan" aria-describedby="review-name-error">
                         <p id="review-name-error" data-review-error="name" class="review-field-error"
                             @if (!$errors->review->has('name')) hidden @endif>{{ $errors->review->first('name') }}</p>
                     </div>
-                    <fieldset class="mb-5" aria-describedby="review-sentiment-error">
-                        <legend class="mb-3 text-xs">Pengalamanmu secara keseluruhan <span class="text-sand">*</span>
-                        </legend>
-                        <div class="review-sentiment-options">
-                            <label><input type="radio" name="sentiment" value="positive" required
-                                    @checked(old('sentiment') === 'positive')><span>♡ &nbsp; Positif</span></label>
-                            <label><input type="radio" name="sentiment" value="negative" required
-                                    @checked(old('sentiment') === 'negative')><span>↗ &nbsp; Negatif</span></label>
+                    <fieldset class="mb-5" aria-describedby="review-rating-error">
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <legend class="text-xs">Rating pengalamanmu <span class="text-sand">*</span></legend>
+                            <span id="review-rating-text" class="review-rating-caption" aria-live="polite">
+                                {{ $selectedRating >= 1 && $selectedRating <= 5 ? $ratingLabels[$selectedRating] : 'Pilih 1 – 5 bintang' }}
+                            </span>
                         </div>
-                        <p id="review-sentiment-error" data-review-error="sentiment" class="review-field-error"
-                            @if (!$errors->review->has('sentiment')) hidden @endif>{{ $errors->review->first('sentiment') }}</p>
+                        <div class="review-star-options" data-star-picker
+                            data-selected-rating="{{ $selectedRating }}">
+                            @for ($star = 1; $star <= 5; $star++)
+                                <label class="review-star-btn {{ $selectedRating >= $star ? 'is-active' : '' }}"
+                                    style="--star-index: {{ $star }}"
+                                    data-star-value="{{ $star }}"
+                                    data-star-label="{{ $ratingLabels[$star] }}"
+                                    title="{{ $ratingLabels[$star] }}">
+                                    <input type="radio" name="rating" value="{{ $star }}" required
+                                        aria-label="{{ $ratingLabels[$star] }}"
+                                        @checked($selectedRating === $star)>
+                                    <span class="review-star-box" aria-hidden="true">
+                                        <svg class="review-star-svg" viewBox="0 0 24 24">
+                                            <path
+                                                d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+                                        </svg>
+                                        <span class="review-star-num">{{ $star }}</span>
+                                    </span>
+                                </label>
+                            @endfor
+                        </div>
+                        <p id="review-rating-error" data-review-error="rating" class="review-field-error"
+                            @if (!$errors->review->has('rating')) hidden @endif>{{ $errors->review->first('rating') }}</p>
                     </fieldset>
                     <div class="mb-5">
                         <label for="review-body" class="mb-2 block text-xs">Kesan &amp; pesan <span
                                 class="text-sand">*</span></label>
                         <textarea id="review-body" name="body" class="form-field resize-y" rows="4" required minlength="10"
                             maxlength="1500" aria-describedby="review-body-hint review-body-error"
-                            placeholder="Ceritakan pengalamanmu bersama FotoKita...">{{ old('body') }}</textarea>
+                            placeholder="Ceritakan pengalamanmu bersama FotoKita...">{{ $initialBody }}</textarea>
                         <div class="mt-2 flex justify-between gap-3 text-[10px] text-muted"><span
                                 id="review-body-hint">Minimal 10 karakter.</span><span
-                                id="review-char-count">{{ mb_strlen(old('body', '')) }}/1500</span></div>
+                                id="review-char-count">{{ mb_strlen($initialBody) }}/1500</span></div>
                         <p id="review-body-error" data-review-error="body" class="review-field-error"
                             @if (!$errors->review->has('body')) hidden @endif>{{ $errors->review->first('body') }}</p>
                     </div>
@@ -325,22 +378,34 @@
                                     atau WebP · Maks. 3 MB · 6.000 × 6.000 px</p>
                             </div>
                         </div>
-                        <div id="review-photo-preview" class="review-upload-preview" hidden><img
-                                id="review-preview-image" alt="Pratinjau foto yang akan dilampirkan">
+                        <div id="review-photo-preview" class="review-upload-preview"
+                            @if (!$editingPhotoUrl) hidden @endif>
+                            <img id="review-preview-image"
+                                @if ($editingPhotoUrl) src="{{ $editingPhotoUrl }}" @endif
+                                alt="Pratinjau foto yang akan dilampirkan">
+                        <div id="review-photo-preview" class="review-upload-preview" hidden>
+                            <img id="review-preview-image" alt="Pratinjau foto yang akan dilampirkan">
                             <div class="min-w-0">
-                                <p id="review-photo-name" class="text-xs break-all"></p><button id="review-remove-photo"
-                                    class="review-read-more" type="button">Hapus foto</button>
+                                <p id="review-photo-name" class="text-xs break-all">
+                                    {{ $editingPhotoUrl ? 'Foto tersimpan saat ini' : '' }}
+                                </p>
+                                <button id="review-remove-photo" class="review-read-more" type="button">Hapus
+                                <p id="review-photo-name" class="text-xs break-all"></p>
+                                <button id="review-remove-photo" class="review-read-more" type="button">Batalkan
+                                    foto</button>
                             </div>
                         </div>
                         <p id="review-photo-error" data-review-error="photo" class="review-field-error"
                             @if (!$errors->review->has('photo')) hidden @endif>{{ $errors->review->first('photo') }}</p>
                     </div>
-                    <button id="review-submit" class="pill w-full" type="submit"><span data-submit-label>Kirim
-                            ulasan</span><svg class="icon" aria-hidden="true">
+                    <button id="review-submit" class="pill w-full" type="submit"><span
+                            data-submit-label>{{ $editingReview ? 'Simpan perubahan' : 'Kirim ulasan' }}</span><svg
+                            data-submit-label>Kirim ulasan</span><svg
+                            class="icon" aria-hidden="true">
                             <use href="#i-arrow" />
                         </svg></button>
-                    <p class="muted mt-4 text-[10px] leading-5">Nama, ulasan, dan foto yang kamu kirim akan tampil publik.
-                        Hindari menyertakan informasi pribadi.</p>
+                    <p class="muted mt-4 text-[10px] leading-5">Nama, rating bintang, ulasan, dan foto yang kamu kirim
+                        akan tampil publik. Hindari menyertakan informasi pribadi.</p>
                 </form>
             </div>
         </div>
@@ -365,7 +430,7 @@
         </div>
         <details id="faq" class="mt-6 border-y border-accent/15 py-4">
             <summary class="flex items-center justify-between gap-4 text-xs">Perlu akun untuk memberikan ulasan?</summary>
-            <p class="muted mt-3 text-xs leading-6">Tidak perlu login. Isi nama, pilih pengalaman positif atau negatif,
+            <p class="muted mt-3 text-xs leading-6">Tidak perlu login. Isi nama, pilih rating bintang 1 sampai 5,
                 lalu ceritakan kesanmu. Kamu juga bisa menyertakan satu foto.</p>
         </details>
     </section>

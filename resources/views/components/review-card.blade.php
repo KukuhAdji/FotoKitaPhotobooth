@@ -1,7 +1,14 @@
 @props(['review' => null])
+@php
+    $rating = (int) ($review['rating'] ?? 5);
+    $starsText = $review['stars_text'] ?? (str_repeat('★', $rating) . str_repeat('☆', 5 - $rating));
+    $ratingLabel = $review['rating_label'] ?? \App\Models\GuestReview::ratingLabel($rating);
+@endphp
 
+{{-- Kartu ulasan publik: hanya untuk dibaca. Edit/hapus ulasan hanya tersedia di dashboard admin. --}}
 <article class="review-card" role="group" aria-roledescription="slide" data-review-card
-    data-review-id="{{ $review['id'] ?? '' }}">
+    data-review-id="{{ $review['id'] ?? '' }}"
+    data-review-rating="{{ $rating }}">
     <header class="review-card-header">
         <span class="review-avatar" data-review-initial aria-hidden="true">{{ $review['initial'] ?? '' }}</span>
         <div class="min-w-0 flex-1">
@@ -11,7 +18,12 @@
             </p>
         </div>
         <span class="review-badge" data-review-badge
-            data-sentiment="{{ $review['sentiment'] ?? 'positive' }}">{{ $review['sentiment_label'] ?? '' }}</span>
+            data-rating="{{ $rating }}"
+            data-sentiment="{{ $review['sentiment'] ?? ($rating >= 4 ? 'positive' : 'negative') }}"
+            aria-label="Rating {{ $rating }} dari 5 bintang ({{ $ratingLabel }})">
+            <span class="review-badge-stars" data-review-stars aria-hidden="true">{{ $starsText }}</span>
+            <span class="review-badge-score" data-review-score>{{ $rating }}/5</span>
+        </span>
     </header>
     <span class="review-quote" aria-hidden="true">“</span>
     <p class="review-body" data-review-body>{{ $review['body'] ?? '' }}</p>

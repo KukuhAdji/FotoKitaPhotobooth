@@ -49,6 +49,9 @@
         <symbol id="i-spark" viewBox="0 0 24 24">
             <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" />
         </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24">
+            <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+        </symbol>
     </svg>
 
     <header class="relative z-30 border-b border-accent/10 bg-chocolate" id="home">
@@ -160,20 +163,6 @@
     {{-- Ringkasan untuk form draf landing; sesuaikan dengan kebijakan final bisnis. --}}
     <section id="policy-fallback" class="shell space-y-6 py-8">
         <article id="terms-policy">
-            <h2 class="serif text-2xl">Permintaan &amp; konfirmasi booking</h2>
-            <p class="muted mt-4 text-sm leading-7">Mengisi form atau mengirim pesan adalah permintaan informasi, bukan
-                reservasi yang sudah disetujui. Ketersediaan tanggal, harga, fasilitas, pembayaran, serta ketentuan
-                perubahan atau pembatalan dibicarakan dan disepakati langsung bersama tim FotoKita sebelum pemesanan
-                dikonfirmasi.</p>
-        </article>
-        <article id="privacy-policy">
-            <h2 class="serif text-2xl">Privasi form ini</h2>
-            <p class="muted mt-4 text-sm leading-7">Pada form draf landing page, nama, tanggal acara, dan keterangan
-                yang kamu isi hanya digunakan di browser untuk menyusun pesan. Form ini tidak menyimpan data ke server.
-                Pesan baru diteruskan ke layanan WhatsApp ketika kamu membuka tautannya; pengiriman pesan mengikuti
-                tindakanmu di WhatsApp dan kebijakan layanan tersebut.</p>
-        </article>
-        <article id="terms-policy">
             <h2 class="serif text-2xl">Ulasan &amp; pemesanan</h2>
             <p class="muted mt-4 text-sm leading-7">Bagikan pengalamanmu sendiri dengan bahasa yang sopan.
                 Gunakan foto yang berhak kamu bagikan dan pastikan orang yang tampak di dalamnya setuju
@@ -183,10 +172,10 @@
         <article id="privacy-policy">
             <h2 class="serif text-2xl">Privasi ulasan</h2>
             <p class="muted mt-4 text-sm leading-7">Form ulasan dapat digunakan tanpa akun. Nama, isi ulasan,
-            kategori pengalaman, waktu pengiriman, dan foto yang kamu lampirkan disimpan untuk
-            menampilkan ulasan kepada pengunjung website. Nama, ulasan, kategori, tanggal, dan foto
-            tersebut dapat dilihat publik. Hindari mengunggah nomor telepon, alamat, dokumen pribadi,
-            atau informasi sensitif lainnya. Untuk permintaan terkait ulasanmu, hubungi kanal resmi FotoKita.</p>
+                rating bintang, waktu pengiriman, dan foto yang kamu lampirkan disimpan untuk
+                menampilkan ulasan kepada pengunjung website. Nama, ulasan, rating, tanggal, dan foto
+                tersebut dapat dilihat publik. Hindari mengunggah nomor telepon, alamat, dokumen pribadi,
+                atau informasi sensitif lainnya. Untuk permintaan terkait ulasanmu, hubungi kanal resmi FotoKita.</p>
         </article>
     </section>
     <dialog id="policy-dialog" class="policy-dialog" aria-labelledby="policy-title">

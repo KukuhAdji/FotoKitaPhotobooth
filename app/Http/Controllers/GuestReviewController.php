@@ -17,12 +17,24 @@ class GuestReviewController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $allowedFilters = ['all', '1', '2', '3', '4', '5', 1, 2, 3, 4, 5, 'positive', 'negative'];
+
         $data = $request->validate([
-            'sentiment' => ['sometimes', Rule::in(['all', 'positive', 'negative'])],
+            'rating' => ['sometimes', Rule::in($allowedFilters)],
+            'sentiment' => ['sometimes', Rule::in($allowedFilters)],
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
         ]);
 
-        return response()->json(GuestReview::reviewFeed($data['sentiment'] ?? 'all', (int) ($data['page'] ?? 1)));
+        $filter = (string) ($data['rating'] ?? $data['sentiment'] ?? 'all');
+
+        return response()->json(GuestReview::reviewFeed($filter, (int) ($data['page'] ?? 1)));
+    }
+
+    public function show(GuestReview $review): JsonResponse
+    {
+        return response()->json([
+            'data' => $review->toPublicArray(),
+        ]);
     }
 
     public function store(StoreGuestReviewRequest $request): JsonResponse|RedirectResponse
@@ -40,10 +52,18 @@ class GuestReviewController extends Controller
                     }
                 }
 
+                $rating = (int) $data['rating'];
+
                 // UUID unik mencegah duplikasi ketika tombol diklik ulang / respons jaringan terputus.
                 $review = GuestReview::firstOrCreate(
                     ['submission_id' => $data['submission_id']],
-                    ['name' => $data['name'], 'body' => $data['body'], 'sentiment' => $data['sentiment'], 'photo_path' => $photoPath]
+                    [
+                        'name' => $data['name'],
+                        'body' => $data['body'],
+                        'rating' => $rating,
+                        'sentiment' => $rating >= 4 ? 'positive' : 'negative',
+                        'photo_path' => $photoPath,
+                    ]
                 );
 
                 if (!$review->wasRecentlyCreated && $photoPath) {
@@ -60,7 +80,7 @@ class GuestReviewController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 ...GuestReview::reviewFeed(),
-                'message' => 'Terima kasih! Ulasanmu sudah tersimpan dan tampil untuk semua pengunjung.',
+                'message' => 'Terima kasih! Ulasan bintang ' . $review->rating . ' darimu sudah tersimpan dan tampil untuk semua pengunjung.',
                 'next_submission_id' => (string) Str::uuid(),
             ], $review->wasRecentlyCreated ? 201 : 200);
         }

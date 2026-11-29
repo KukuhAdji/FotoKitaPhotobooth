@@ -1,0 +1,11 @@
+Foto contoh untuk layout FotoKita. Bukan dokumentasi acara/layanan FotoKita.
+Sumber gambar stok: Unsplash. URL asal masing-masing gambar:
+
+photo-01.jpg: https://images.unsplash.com/photo-1517486808906-6ca8b3f04846
+photo-02.jpg: https://images.unsplash.com/photo-1529156069898-49953e39b3ac
+photo-03.jpg: https://images.unsplash.com/photo-1511988617509-a57c8a288659
+photo-04.jpg: https://images.unsplash.com/photo-1524504388940-b1c1722653e1
+photo-05.jpg: https://images.unsplash.com/photo-1517841905240-472988babdf9
+photo-06.jpg: https://images.unsplash.com/photo-1529333166437-7750a6dd5a70
+
+Ganti dengan foto milik usaha sebelum publikasi untuk merepresentasikan layanan yang sebenarnya.

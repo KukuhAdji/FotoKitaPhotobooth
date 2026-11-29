@@ -25,6 +25,22 @@ export function initLandingPage() {
   const photoInput = q("#review-photo");
   const preview = q("#review-photo-preview");
   const previewImage = q("#review-preview-image");
+  const starPicker = q("[data-star-picker]");
+  const starButtons = [...section.querySelectorAll(".review-star-btn")];
+  const ratingText = q("#review-rating-text");
+  const csrfToken =
+    document.querySelector('meta[name="csrf-token"]')?.content ||
+    form.querySelector('input[name="_token"]')?.value ||
+    "";
+
+  const ratingLabels = {
+    1: "1 Bintang — Kurang puas",
+    2: "2 Bintang — Cukup",
+    3: "3 Bintang — Baik",
+    4: "4 Bintang — Sangat puas",
+    5: "5 Bintang — Luar biasa!",
+  };
+
   const number = new Intl.NumberFormat("id-ID");
   const motion = () =>
     matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -35,6 +51,7 @@ export function initLandingPage() {
   let feedSequence = 0;
   let submitting = false;
   let photoUrl = null;
+  let selectedRating = Number(starPicker?.dataset.selectedRating) || 0;
 
   function showFeedback(message, state = "success") {
     feedback.textContent = message;
@@ -55,13 +72,109 @@ export function initLandingPage() {
     });
   }
 
+  // Sinkronisasi tampilan & animasi tombol bintang 1 - 5
+  function syncStars(previewRating = 0, popRating = 0) {
+    if (!starPicker) return;
+    starPicker.dataset.selectedRating = String(selectedRating);
+    starPicker.classList.toggle("is-hovering", previewRating > 0);
+
+    starButtons.forEach((btn) => {
+      const val = Number(btn.dataset.starValue);
+      btn.classList.toggle("is-active", selectedRating >= val);
+      btn.classList.toggle(
+        "is-preview",
+        previewRating > 0 && val <= previewRating,
+      );
+
+      if (popRating > 0 && val <= popRating) {
+        btn.classList.remove("is-popping");
+        // Force reflow agar animasi klik selalu terpicu ulang
+        void btn.offsetWidth;
+        btn.classList.add("is-popping");
+      }
+    });
+
+    const activeVal = previewRating || selectedRating;
+    if (ratingText) {
+      ratingText.textContent =
+        ratingLabels[activeVal] || "Pilih 1 – 5 bintang";
+    }
+  }
+
+  function setStarRating(value, animate = true) {
+    selectedRating = Number(value) || 0;
+    form.querySelectorAll('input[name="rating"]').forEach((radio) => {
+      radio.checked = Number(radio.value) === selectedRating;
+    });
+    syncStars(0, animate ? selectedRating : 0);
+  }
+
+  starButtons.forEach((btn) => {
+    const val = Number(btn.dataset.starValue);
+    const radio = btn.querySelector('input[name="rating"]');
+
+    btn.addEventListener("pointerenter", () => syncStars(val, 0));
+    btn.addEventListener("mouseenter", () => syncStars(val, 0));
+
+    btn.addEventListener("click", () => {
+      setStarRating(val, true);
+      fieldError("rating", "");
+    });
+
+    radio?.addEventListener("change", () => {
+      if (radio.checked) {
+        setStarRating(val, true);
+        fieldError("rating", "");
+      }
+    });
+  });
+
+  starPicker?.addEventListener("pointerleave", () => syncStars(0, 0));
+  starPicker?.addEventListener("mouseleave", () => syncStars(0, 0));
+  syncStars(0, 0);
+
   function updateSummary(summary) {
-    for (const key of ["total", "positive", "negative"])
-      q(`[data-count="${key}"]`).textContent = number.format(summary[key]);
-    q("#review-positive-meter").value = summary.positive_percentage;
-    q("#review-ratio-text").textContent = summary.total
-      ? `${summary.positive_percentage}% ulasan positif`
-      : "Belum ada penilaian";
+    const totalEl = q('[data-count="total"]');
+    if (totalEl) totalEl.textContent = number.format(summary.total ?? 0);
+
+    const avgLabel =
+      summary.average_label ??
+      Number(summary.average ?? 0).toLocaleString("id-ID", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      });
+
+    const avgEl = q('[data-count="average"]');
+    if (avgEl) avgEl.textContent = `${avgLabel} ★`;
+
+    const fiveStarEl = q('[data-count="five_star"]');
+    if (fiveStarEl)
+      fiveStarEl.textContent = number.format(summary.five_star ?? 0);
+
+    const posEl = q('[data-count="positive"]');
+    if (posEl) posEl.textContent = number.format(summary.positive ?? 0);
+
+    const negEl = q('[data-count="negative"]');
+    if (negEl) negEl.textContent = number.format(summary.negative ?? 0);
+
+    const pct =
+      summary.rating_percentage ?? summary.positive_percentage ?? 0;
+    const meter = q("#review-positive-meter");
+    if (meter) meter.value = pct;
+
+    const ratioText = q("#review-ratio-text");
+    if (ratioText) {
+      ratioText.textContent = summary.total
+        ? `Rata-rata ${avgLabel}/5 bintang (${pct}%)`
+        : "Belum ada penilaian";
+    }
+  }
+
+  function resetForm() {
+    form.reset();
+    setStarRating(0, false);
+    clearPhoto();
+    q("#review-char-count").textContent = "0/1500";
   }
 
   function enhanceCard(card) {
@@ -70,6 +183,8 @@ export function initLandingPage() {
     const paragraph = card.querySelector("[data-review-body]");
     const button = card.querySelector("[data-review-expand]");
     const full = paragraph.textContent.trim();
+    card.dataset.fullBody = full;
+
     const letters = Array.from(full);
     if (letters.length <= 210) return;
     paragraph.textContent = letters.slice(0, 210).join("") + "…";
@@ -88,16 +203,38 @@ export function initLandingPage() {
 
   function createCard(review) {
     const card = template.content.firstElementChild.cloneNode(true);
+    const rating = Number(review.rating) || 5;
+    const starsText =
+      review.stars_text || "★".repeat(rating) + "☆".repeat(5 - rating);
+
     card.dataset.reviewId = String(review.id);
+    card.dataset.reviewRating = String(rating);
+
     card.querySelector("[data-review-name]").textContent = review.name;
     card.querySelector("[data-review-initial]").textContent = review.initial;
     card.querySelector("[data-review-body]").textContent = review.body;
     const date = card.querySelector("[data-review-date]");
     date.textContent = review.date_label;
     date.dateTime = review.created_at;
+
     const badge = card.querySelector("[data-review-badge]");
-    badge.textContent = review.sentiment_label;
-    badge.dataset.sentiment = review.sentiment;
+    badge.dataset.rating = String(rating);
+    badge.dataset.sentiment =
+      review.sentiment || (rating >= 4 ? "positive" : "negative");
+    badge.setAttribute(
+      "aria-label",
+      `Rating ${rating} dari 5 bintang (${review.rating_label || ""})`,
+    );
+
+    const starsEl = badge.querySelector("[data-review-stars]");
+    const scoreEl = badge.querySelector("[data-review-score]");
+    if (starsEl && scoreEl) {
+      starsEl.textContent = starsText;
+      scoreEl.textContent = `${rating}/5`;
+    } else {
+      badge.textContent = `${starsText} ${rating}/5`;
+    }
+
     if (review.photo_url) {
       const link = card.querySelector("[data-review-photo-link]");
       const image = card.querySelector("[data-review-photo]");
@@ -154,6 +291,13 @@ export function initLandingPage() {
     });
   }
 
+  function filterLabelText(filter) {
+    if (filter === "all") return "tersedia";
+    if (["1", "2", "3", "4", "5"].includes(String(filter)))
+      return `bintang ${filter}`;
+    return filter === "positive" ? "positif" : "negatif";
+  }
+
   function renderFeed(payload, filter, append = false) {
     if (!append) track.replaceChildren();
     const existing = new Set(
@@ -175,11 +319,11 @@ export function initLandingPage() {
     q("#review-empty-title").textContent =
       filter === "all"
         ? "Cerita pertamamu berarti."
-        : `Belum ada ulasan ${filter === "positive" ? "positif" : "negatif"}.`;
+        : `Belum ada ulasan ${filterLabelText(filter)}.`;
     q("#review-empty-description").textContent =
       filter === "all"
         ? "Belum ada ulasan. Jadilah yang pertama berbagi pengalaman bersama FotoKita."
-        : "Coba lihat kategori lainnya atau bagikan pengalamanmu.";
+        : "Coba lihat rating bintang lainnya atau bagikan pengalamanmu.";
     loadMore.hidden = !hasMore;
     if (!append) track.scrollTo({ left: 0, behavior: "instant" });
     requestAnimationFrame(syncSlider);
@@ -194,7 +338,7 @@ export function initLandingPage() {
     loadMore.disabled = true;
     listStatus.textContent = "Memuat ulasan…";
     const url = new URL(section.dataset.feedUrl, location.href);
-    url.searchParams.set("sentiment", filter);
+    url.searchParams.set("rating", filter);
     url.searchParams.set("page", String(append ? currentPage + 1 : 1));
     try {
       const response = await fetch(url, {
@@ -206,7 +350,7 @@ export function initLandingPage() {
       const payload = await response.json();
       if (requestId !== feedSequence) return;
       renderFeed(payload, filter, append);
-      listStatus.textContent = `${number.format(payload.meta.total)} ulasan ${filter === "all" ? "tersedia" : filter === "positive" ? "positif" : "negatif"}.`;
+      listStatus.textContent = `${number.format(payload.meta.total)} ulasan ${filterLabelText(filter)}.`;
     } catch (error) {
       if (error.name !== "AbortError")
         listStatus.textContent =
@@ -277,7 +421,7 @@ export function initLandingPage() {
     q("#review-photo-name").textContent = file.name;
     preview.hidden = false;
   });
-  q("#review-remove-photo").addEventListener("click", clearPhoto);
+  q("#review-remove-photo").addEventListener("click", () => clearPhoto());
   window.addEventListener("pagehide", () => {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
   });
@@ -291,11 +435,6 @@ export function initLandingPage() {
     nameInput.setCustomValidity("");
     fieldError("name", "");
   });
-  form
-    .querySelectorAll('[name="sentiment"]')
-    .forEach((input) =>
-      input.addEventListener("change", () => fieldError("sentiment", "")),
-    );
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -310,8 +449,11 @@ export function initLandingPage() {
         ? "Ulasan minimal 10 karakter."
         : "",
     );
-    if (!form.reportValidity()) return;
-    ["name", "body", "sentiment", "photo"].forEach((field) =>
+    if (!selectedRating) {
+      fieldError("rating", "Pilih rating bintang 1 sampai 5.");
+    }
+    if (!form.reportValidity() || !selectedRating) return;
+    ["name", "body", "rating", "photo"].forEach((field) =>
       fieldError(field, ""),
     );
     submitting = true;
@@ -323,7 +465,10 @@ export function initLandingPage() {
       const response = await fetch(form.action, {
         method: "POST",
         body: new FormData(form),
-        headers: { Accept: "application/json" },
+        headers: {
+          Accept: "application/json",
+          ...(csrfToken ? { "X-CSRF-TOKEN": csrfToken } : {}),
+        },
         credentials: "same-origin",
       });
       const payload = response.headers
@@ -337,7 +482,7 @@ export function initLandingPage() {
             fieldError(field, messages[0]),
           );
           showFeedback(
-            "Periksa kembali isian ulasanmu. Jika foto ditolak, pilih ulang fotonya.",
+            "Periksa kembali isian ulasanmu. Pastikan rating bintang 1–5 sudah dipilih.",
             "error",
           );
         } else if (response.status === 429)
@@ -363,10 +508,10 @@ export function initLandingPage() {
       track.removeAttribute("aria-busy");
       loadMore.disabled = false;
       renderFeed(payload, "all");
-      form.reset();
-      form.elements.submission_id.value = payload.next_submission_id;
-      clearPhoto();
-      q("#review-char-count").textContent = "0/1500";
+      resetForm();
+      if (payload.next_submission_id && form.elements.submission_id) {
+        form.elements.submission_id.value = payload.next_submission_id;
+      }
       listStatus.textContent = "Ulasan terbaru ditampilkan lebih dulu.";
       showFeedback(payload.message);
     } catch {

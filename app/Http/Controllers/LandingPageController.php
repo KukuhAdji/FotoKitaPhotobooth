@@ -12,6 +12,8 @@ class LandingPageController extends Controller
     {
         $page = min(10000, max(1, $request->integer('reviews_page', 1)));
 
-        return view('pages.landing', ['reviewFeed' => GuestReview::reviewFeed('all', $page)]);
+        return view('pages.landing', [
+            'reviewFeed' => GuestReview::reviewFeed('all', $page),
+        ]);
     }
 }

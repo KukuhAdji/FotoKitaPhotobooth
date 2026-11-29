@@ -197,6 +197,8 @@
   [data-review-section] {
     --review-positive: #d6e5b9;
     --review-negative: #efb6a0;
+    --review-star: #f5c451;
+    --review-star-bright: #ffe082;
   }
   .review-intro {
     display: flex;
@@ -246,6 +248,9 @@
     line-height: 1.1;
     overflow-wrap: anywhere;
   }
+  .review-star-highlight {
+    color: var(--review-star);
+  }
   .review-positive {
     color: var(--review-positive);
   }
@@ -266,16 +271,16 @@
     border-radius: 99px;
     overflow: hidden;
     background: #fff1;
-    color: var(--review-positive);
+    color: var(--review-star);
   }
   .review-ratio progress::-webkit-progress-bar {
     background: #fff1;
   }
   .review-ratio progress::-webkit-progress-value {
-    background: var(--review-positive);
+    background: linear-gradient(90deg, var(--review-star), var(--review-positive));
   }
   .review-ratio progress::-moz-progress-bar {
-    background: var(--review-positive);
+    background: var(--review-star);
   }
   .review-ratio p {
     flex-shrink: 0;
@@ -294,17 +299,28 @@
     margin-top: 27px;
   }
   .review-filters button {
-    min-height: 40px;
+    min-height: 38px;
     border-radius: 99px;
-    padding: 8px 17px;
+    padding: 7px 14px;
     border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
     color: var(--color-muted);
     font-size: 11px;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.18s ease;
+  }
+  .review-filters button:hover {
+    border-color: var(--review-star);
+    color: var(--review-star);
+    transform: translateY(-1px);
   }
   .review-filters button[aria-pressed="true"] {
     background: var(--color-accent);
     color: var(--color-chocolate);
     border-color: var(--color-accent);
+    font-weight: 600;
   }
   .review-status {
     color: var(--color-muted);
@@ -331,6 +347,8 @@
     display: none;
   }
   .review-card {
+    display: flex;
+    flex-direction: column;
     flex: 0 0 calc(100% - 4px);
     min-width: 0;
     scroll-snap-align: start;
@@ -369,15 +387,31 @@
     margin-top: 3px;
   }
   .review-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 10px;
-    padding: 5px 9px;
+    padding: 5px 10px;
     border-radius: 99px;
     white-space: nowrap;
-    background: #d6e5b915;
-    color: var(--review-positive);
+    background: color-mix(in srgb, var(--review-star) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--review-star) 32%, transparent);
+    color: var(--review-star);
   }
-  .review-badge[data-sentiment="negative"] {
+  .review-badge-stars {
+    letter-spacing: 1px;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .review-badge-score {
+    font-weight: 700;
+    color: var(--color-cream);
+    font-size: 10px;
+  }
+  .review-badge[data-rating="1"],
+  .review-badge[data-rating="2"] {
     background: #efb6a015;
+    border-color: color-mix(in srgb, var(--review-negative) 32%, transparent);
     color: var(--review-negative);
   }
   .review-quote {
@@ -472,38 +506,180 @@
     border-radius: 99px;
     white-space: nowrap;
   }
-  .review-sentiment-options {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  .review-rating-caption {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--review-star);
+    transition: color 0.2s ease, transform 0.2s ease;
   }
-  .review-sentiment-options label {
+  /* Tombol Bintang 1 - 5 Animatif */
+  .review-star-options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .review-star-btn {
     position: relative;
     cursor: pointer;
+    user-select: none;
   }
-  .review-sentiment-options input {
+  .review-star-btn input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
+    pointer-events: none;
   }
-  .review-sentiment-options span {
-    display: block;
-    padding: 12px;
+  .review-star-box {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 12px 6px;
     border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
-    border-radius: 9px;
-    font-size: 12px;
-    text-align: center;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-chocolate) 70%, transparent);
     color: var(--color-muted);
+    transition:
+      transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 0.22s ease,
+      background-color 0.22s ease,
+      color 0.22s ease,
+      box-shadow 0.22s ease;
   }
-  .review-sentiment-options input:checked + span {
-    color: var(--color-chocolate);
-    border-color: var(--color-accent);
-    background: var(--color-accent);
+  .review-star-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--review-star-bright) 55%, transparent) 0%,
+      transparent 70%
+    );
+    opacity: 0;
+    transform: scale(0.3);
+    pointer-events: none;
   }
-  .review-sentiment-options input:focus-visible + span {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 4px;
+  .review-star-svg {
+    width: 24px;
+    height: 24px;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition:
+      transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+      fill 0.22s ease,
+      stroke 0.22s ease,
+      filter 0.22s ease;
+  }
+  .review-star-num {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.03em;
+  }
+  /* Status Aktif / Terpilih (bintang 1 s/d rating yang dipilih) */
+  .review-star-btn.is-active .review-star-box,
+  .review-star-btn:has(input:checked) .review-star-box,
+  .review-star-btn:has(~ .review-star-btn input:checked) .review-star-box {
+    border-color: var(--review-star);
+    background: color-mix(in srgb, var(--review-star) 18%, var(--color-chocolate));
+    color: var(--review-star);
+    box-shadow: 0 4px 16px -4px rgba(245, 196, 81, 0.35);
+  }
+  .review-star-btn.is-active .review-star-svg,
+  .review-star-btn:has(input:checked) .review-star-svg,
+  .review-star-btn:has(~ .review-star-btn input:checked) .review-star-svg {
+    fill: var(--review-star);
+    stroke: var(--review-star);
+    filter: drop-shadow(0 0 6px rgba(245, 196, 81, 0.55));
+  }
+  /* Animasi Hover (ketika kursor diarahkan ke bintang) */
+  .review-star-options.is-hovering .review-star-btn:not(.is-preview) .review-star-box {
+    border-color: color-mix(in srgb, var(--color-accent) 20%, transparent);
+    background: color-mix(in srgb, var(--color-chocolate) 85%, transparent);
+    color: var(--color-muted);
+    box-shadow: none;
+    opacity: 0.65;
+  }
+  .review-star-options.is-hovering .review-star-btn:not(.is-preview) .review-star-svg {
+    fill: transparent;
+    stroke: currentColor;
+    filter: none;
+  }
+  .review-star-btn.is-preview .review-star-box,
+  .review-star-btn:hover .review-star-box,
+  .review-star-options:hover .review-star-btn:has(~ .review-star-btn:hover) .review-star-box {
+    border-color: var(--review-star-bright);
+    background: color-mix(in srgb, var(--review-star) 24%, var(--color-chocolate));
+    color: var(--review-star-bright);
+    box-shadow: 0 8px 22px -4px rgba(245, 196, 81, 0.45);
+    transform: translateY(-3px) scale(1.04);
+    opacity: 1;
+  }
+  .review-star-btn.is-preview .review-star-svg,
+  .review-star-btn:hover .review-star-svg,
+  .review-star-options:hover .review-star-btn:has(~ .review-star-btn:hover) .review-star-svg {
+    fill: var(--review-star);
+    stroke: var(--review-star-bright);
+    filter: drop-shadow(0 0 9px rgba(245, 196, 81, 0.75));
+    transform: scale(1.12);
+  }
+  /* Bintang tepat di bawah kursor mendapat efek angkat & rotasi ekstra */
+  .review-star-btn:hover .review-star-box {
+    transform: translateY(-5px) scale(1.09);
+  }
+  .review-star-btn:hover .review-star-svg {
+    transform: scale(1.26) rotate(-10deg);
+  }
+  /* Animasi Tekan (ketika tombol ditekan / klik) */
+  .review-star-btn:active .review-star-box {
+    transform: translateY(1px) scale(0.9);
+    transition-duration: 0.08s;
+  }
+  .review-star-btn:active .review-star-svg {
+    transform: scale(0.84) rotate(8deg);
+    transition-duration: 0.08s;
+  }
+  .review-star-btn.is-popping .review-star-svg {
+    animation: star-pop-bounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .review-star-btn.is-popping .review-star-box::after {
+    animation: star-ripple-burst 0.52s ease-out both;
+  }
+  .review-star-btn input:focus-visible + .review-star-box {
+    outline: 2px solid var(--review-star);
+    outline-offset: 3px;
+  }
+  @keyframes star-pop-bounce {
+    0% {
+      transform: scale(0.75) rotate(-14deg);
+    }
+    45% {
+      transform: scale(1.38) rotate(10deg);
+    }
+    75% {
+      transform: scale(0.94) rotate(-4deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+  @keyframes star-ripple-burst {
+    0% {
+      opacity: 0.85;
+      transform: scale(0.25);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.75);
+    }
   }
   .review-upload {
     display: flex;
@@ -627,6 +803,12 @@
     }
     .review-guest-label {
       display: none;
+    }
+    .review-star-options {
+      gap: 6px;
+    }
+    .review-star-box {
+      padding: 10px 4px;
     }
   }
 }
