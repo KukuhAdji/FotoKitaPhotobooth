@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PrimaryNavigationTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_primary_navigation_links_to_six_dedicated_pages(): void
     {
         $response = $this->get(route('home'))->assertOk();

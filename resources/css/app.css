@@ -1,6 +1,7 @@
 /* Tailwind CSS v4: satu entry CSS untuk semua halaman. */
 @import "tailwindcss" source(none);
 @import "./pages/landing.css";
+@import "./pages/location.css";
 
 @source "../views/**/*.blade.php";
 @source "../js/**/*.js";

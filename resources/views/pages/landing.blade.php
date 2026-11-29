@@ -244,10 +244,6 @@
             </div>
 
             @php
-                $editingReview = $editingReview ?? null;
-                $editingPhotoUrl = $editingReview?->photo_path
-                    ? \Illuminate\Support\Facades\Storage::disk('public')->url($editingReview->photo_path)
-                    : null;
                 // Form publik hanya untuk mengirim ulasan baru.
                 // Edit & hapus ulasan dilakukan admin melalui dashboard terpisah.
                 $ratingLabels = [
@@ -257,8 +253,6 @@
                     4 => '4 Bintang — Sangat puas',
                     5 => '5 Bintang — Luar biasa!',
                 ];
-                $selectedRating = (int) old('rating', $editingReview?->rating ?? 0);
-                $initialBody = old('body', $editingReview?->body ?? '');
                 $selectedRating = (int) old('rating', 0);
                 $initialBody = old('body', '');
             @endphp
@@ -266,9 +260,6 @@
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <p class="eyebrow text-sand">Your story matters</p>
-                        <h3 class="serif mt-3 text-3xl" id="review-form-heading">
-                            {{ $editingReview ? 'Edit ulasanmu' : 'Bagaimana momenmu?' }}
-                        </h3>
                         <h3 class="serif mt-3 text-3xl" id="review-form-heading">Bagaimana momenmu?</h3>
                     </div>
                     <span class="review-guest-label">Tanpa login</span>
@@ -285,27 +276,9 @@
                     @endif
                 </div>
 
-                <div id="review-edit-banner" class="review-edit-banner" @if (!$editingReview) hidden @endif>
-                    <span id="review-edit-label">
-                        @if ($editingReview)
-                            Mengedit ulasan dari <strong>{{ $editingReview->name }}</strong>
-                        @endif
-                    </span>
-                    <a href="{{ route('home') }}#review-form" id="review-cancel-edit" class="review-cancel-edit">Batal
-                        edit</a>
-                </div>
-
-                <form id="review-form"
-                    action="{{ $editingReview ? route('reviews.update', $editingReview) : route('reviews.store') }}"
-                    data-store-url="{{ route('reviews.store') }}"
-                    data-editing-id="{{ $editingReview?->id ?? '' }}"
-                    method="POST" enctype="multipart/form-data" class="mt-6">
                 <form id="review-form" action="{{ route('reviews.store') }}" method="POST"
                     enctype="multipart/form-data" class="mt-6">
                     @csrf
-                    <input type="hidden" name="_method" id="review-form-method" value="PUT"
-                        @if (!$editingReview) disabled @endif>
-                    <input type="hidden" name="remove_photo" id="review-remove-photo-flag" value="0">
                     <input type="hidden" name="submission_id"
                         value="{{ old('submission_id', (string) \Illuminate\Support\Str::uuid()) }}">
                     <div class="review-honeypot" aria-hidden="true"><label>Biarkan kosong<input type="text"
@@ -315,7 +288,6 @@
                                 class="text-sand">*</span></label>
                         <input id="review-name" name="name" class="form-field" type="text" autocomplete="name"
                             required minlength="2" maxlength="80"
-                            value="{{ old('name', $editingReview?->name ?? '') }}"
                             value="{{ old('name') }}"
                             placeholder="Nama yang ingin ditampilkan" aria-describedby="review-name-error">
                         <p id="review-name-error" data-review-error="name" class="review-field-error"
@@ -378,18 +350,9 @@
                                     atau WebP · Maks. 3 MB · 6.000 × 6.000 px</p>
                             </div>
                         </div>
-                        <div id="review-photo-preview" class="review-upload-preview"
-                            @if (!$editingPhotoUrl) hidden @endif>
-                            <img id="review-preview-image"
-                                @if ($editingPhotoUrl) src="{{ $editingPhotoUrl }}" @endif
-                                alt="Pratinjau foto yang akan dilampirkan">
                         <div id="review-photo-preview" class="review-upload-preview" hidden>
                             <img id="review-preview-image" alt="Pratinjau foto yang akan dilampirkan">
                             <div class="min-w-0">
-                                <p id="review-photo-name" class="text-xs break-all">
-                                    {{ $editingPhotoUrl ? 'Foto tersimpan saat ini' : '' }}
-                                </p>
-                                <button id="review-remove-photo" class="review-read-more" type="button">Hapus
                                 <p id="review-photo-name" class="text-xs break-all"></p>
                                 <button id="review-remove-photo" class="review-read-more" type="button">Batalkan
                                     foto</button>
@@ -398,10 +361,8 @@
                         <p id="review-photo-error" data-review-error="photo" class="review-field-error"
                             @if (!$errors->review->has('photo')) hidden @endif>{{ $errors->review->first('photo') }}</p>
                     </div>
-                    <button id="review-submit" class="pill w-full" type="submit"><span
-                            data-submit-label>{{ $editingReview ? 'Simpan perubahan' : 'Kirim ulasan' }}</span><svg
-                            data-submit-label>Kirim ulasan</span><svg
-                            class="icon" aria-hidden="true">
+                    <button id="review-submit" class="pill review-submit" type="submit"><span
+                            data-submit-label>Kirim ulasan</span><svg class="icon" aria-hidden="true">
                             <use href="#i-arrow" />
                         </svg></button>
                     <p class="muted mt-4 text-[10px] leading-5">Nama, rating bintang, ulasan, dan foto yang kamu kirim

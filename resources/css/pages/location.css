@@ -1,0 +1,634 @@
+/* Gaya khusus halaman Our Location & Peta GIS Leaflet. */
+@layer components {
+  .gis-stage {
+    position: relative;
+  }
+
+  .gis-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .gis-branch-pills,
+  .gis-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gis-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
+    background: color-mix(in srgb, var(--color-chocolate-soft) 85%, transparent);
+    color: var(--color-warm);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .gis-chip:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 65%, transparent);
+    color: var(--color-cream);
+    transform: translateY(-1px);
+  }
+
+  .gis-chip.is-active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-chocolate);
+  }
+
+  .gis-chip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .gis-chip-dot.is-permanent {
+    background: #34d399;
+    box-shadow: 0 0 0 3px rgb(52 211 153 / 0.2);
+  }
+
+  .gis-chip.is-active .gis-chip-dot.is-permanent {
+    background: #047857;
+    box-shadow: none;
+  }
+
+  .gis-chip-dot.is-popup {
+    background: #fbbf24;
+    box-shadow: 0 0 0 3px rgb(251 191 36 / 0.22);
+  }
+
+  .gis-chip.is-active .gis-chip-dot.is-popup {
+    background: #b45309;
+    box-shadow: none;
+  }
+
+  .gis-chip-distance {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.82;
+    padding-left: 4px;
+    border-left: 1px solid currentColor;
+  }
+
+  .gis-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+    color: var(--color-accent);
+    font-size: 11px;
+    font-weight: 600;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .gis-tool-btn:hover:not(:disabled) {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    color: var(--color-cream);
+  }
+
+  .gis-tool-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+
+  .gis-basemap-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+    background: var(--color-chocolate-deep);
+  }
+
+  .gis-basemap-btn {
+    min-height: 30px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .gis-basemap-btn.is-active {
+    background: color-mix(in srgb, var(--color-accent) 20%, var(--color-surface));
+    color: var(--color-cream);
+  }
+
+  .gis-status {
+    margin: 0 0 14px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+    background: color-mix(in srgb, var(--color-chocolate-soft) 92%, transparent);
+    color: var(--color-cream);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .gis-status[data-tone="error"] {
+    border-color: rgb(248 113 113 / 0.45);
+    color: #fecaca;
+  }
+
+  .gis-map-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
+    background:
+      radial-gradient(circle at 50% 0%, rgb(244 228 188 / 0.08), transparent 60%),
+      var(--color-chocolate-deep);
+    box-shadow:
+      0 26px 65px -24px rgb(0 0 0 / 0.78),
+      inset 0 1px 0 rgb(255 248 231 / 0.08);
+  }
+
+  .gis-map-canvas {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: clamp(440px, 64vh, 580px);
+    background: #170d08;
+  }
+
+  .gis-map-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: color-mix(in srgb, var(--color-chocolate-deep) 88%, transparent);
+    color: var(--color-sand);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .gis-spinner {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 2px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+    border-top-color: var(--color-accent);
+    animation: gis-spin 0.8s linear infinite;
+  }
+
+  @keyframes gis-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .gis-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    padding: 12px 20px;
+    border-top: 1px solid color-mix(in srgb, var(--color-accent) 14%, transparent);
+    background: color-mix(in srgb, var(--color-chocolate-soft) 92%, transparent);
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+
+  .gis-legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .gis-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-warm);
+    font-weight: 600;
+  }
+
+  .gis-legend-hint {
+    margin: 0;
+    font-size: 11px;
+    color: var(--color-quiet);
+  }
+
+  /* Penanda Lokasi (Custom Marker Pin) */
+  .gis-marker-wrapper {
+    background: transparent;
+    border: 0;
+  }
+
+  .gis-pin {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateY(-4px);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gis-marker-wrapper:hover .gis-pin,
+  .gis-pin.is-selected {
+    transform: translateY(-9px) scale(1.07);
+  }
+
+  .gis-pin-pulse {
+    position: absolute;
+    top: 4px;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: rgb(244 228 188 / 0.28);
+    animation: gis-pulse 2.4s ease-out infinite;
+    pointer-events: none;
+  }
+
+  .gis-pin.is-popup .gis-pin-pulse {
+    background: rgb(251 191 36 / 0.28);
+  }
+
+  @keyframes gis-pulse {
+    0% {
+      transform: scale(0.85);
+      opacity: 0.85;
+    }
+    70%,
+    100% {
+      transform: scale(1.65);
+      opacity: 0;
+    }
+  }
+
+  .gis-pin-svg {
+    position: relative;
+    z-index: 2;
+    width: 40px;
+    height: 48px;
+    filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.65));
+  }
+
+  .gis-pin-label {
+    position: relative;
+    z-index: 3;
+    margin-top: 2px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 38%, transparent);
+    background: color-mix(in srgb, var(--color-chocolate-deep) 92%, transparent);
+    color: var(--color-cream);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.55);
+  }
+
+  /* Penanda Lokasi Pengguna (Geolocation) */
+  .gis-user-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 3px solid var(--color-cream);
+    background: #38bdf8;
+    box-shadow: 0 0 0 6px rgb(56 189 248 / 0.28);
+  }
+}
+
+/* Override unlayered Leaflet CSS (leaflet.css bersifat unlayered, sehingga diletakkan di luar @layer) */
+.gis-map-canvas.leaflet-container {
+  background: #170d08;
+  font-family: var(--font-sans);
+  color: var(--color-cream);
+}
+
+.gis-map-canvas.leaflet-container .leaflet-tile-pane {
+  transition: filter 0.3s ease;
+}
+
+/* Transformasi tile OpenStreetMap menjadi tema Dark Espresso (100% tanpa API Key).
+   Filter hanya dikenakan pada .leaflet-tile-pane sehingga pin marker & popup tidak ikut ter-invert. */
+.gis-map-canvas.leaflet-container[data-theme="dark"][data-dark-source="osm"] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) saturate(0.42) brightness(0.86) contrast(1.12) sepia(0.26) hue-rotate(-12deg);
+}
+
+/* Jika pengguna menyertakan VITE_CARTO_API_KEY opsional di masa depan */
+.gis-map-canvas.leaflet-container[data-theme="dark"][data-dark-source="carto"] .leaflet-tile-pane {
+  filter: sepia(0.22) hue-rotate(-10deg) saturate(0.92) brightness(0.98) contrast(1.04);
+}
+
+.gis-map-canvas.leaflet-container .leaflet-control-zoom {
+  border: 1px solid color-mix(in srgb, var(--color-accent) 26%, transparent);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.45);
+}
+
+.gis-map-canvas.leaflet-container .leaflet-control-zoom a {
+  width: 36px;
+  height: 36px;
+  line-height: 34px;
+  background: color-mix(in srgb, var(--color-chocolate-soft) 94%, transparent);
+  color: var(--color-accent);
+  border-bottom-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.gis-map-canvas.leaflet-container .leaflet-control-zoom a:hover {
+  background: var(--color-accent);
+  color: var(--color-chocolate);
+}
+
+.gis-map-canvas.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--color-chocolate-deep) 82%, transparent);
+  color: var(--color-quiet);
+  font-size: 9px;
+  padding: 3px 8px;
+  border-top-left-radius: 8px;
+}
+
+.gis-map-canvas.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-sand);
+}
+
+.gis-map-canvas.leaflet-container .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  background: linear-gradient(165deg, #2e160b 0%, #1d0e07 100%);
+  color: var(--color-cream);
+  box-shadow:
+    0 22px 48px -12px rgb(0 0 0 / 0.82),
+    0 0 0 1px rgb(255 248 231 / 0.05);
+}
+
+.gis-map-canvas.leaflet-container .leaflet-popup-content {
+  margin: 0;
+  width: min(326px, calc(100vw - 68px)) !important;
+  font-family: var(--font-sans);
+  line-height: 1.45;
+}
+
+.gis-map-canvas.leaflet-container .leaflet-popup-tip {
+  background: #1d0e07;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+.gis-map-canvas.leaflet-container a.leaflet-popup-close-button {
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--color-chocolate-deep) 75%, transparent);
+  color: var(--color-muted);
+  font-size: 17px;
+  line-height: 1;
+  padding: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.gis-map-canvas.leaflet-container a.leaflet-popup-close-button:hover {
+  background: var(--color-accent);
+  color: var(--color-chocolate);
+}
+
+/* Isi Box Detail Outlet pada Popup Marker */
+.gis-popup-card {
+  padding: 18px 18px 16px;
+}
+
+.gis-popup-header {
+  padding-right: 28px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.gis-popup-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.gis-popup-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.gis-popup-badge.is-permanent {
+  background: rgb(16 185 129 / 0.16);
+  border: 1px solid rgb(52 211 153 / 0.36);
+  color: #a7f3d0;
+}
+
+.gis-popup-badge.is-popup {
+  background: rgb(245 158 11 / 0.18);
+  border: 1px solid rgb(251 191 36 / 0.38);
+  color: #fde68a;
+}
+
+.gis-popup-city {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-sand);
+}
+
+.gis-popup-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--color-cream);
+}
+
+.gis-popup-details {
+  display: grid;
+  gap: 10px;
+  margin: 13px 0 15px;
+}
+
+.gis-popup-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  font-size: 11.5px;
+}
+
+.gis-popup-icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--color-accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gis-popup-label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-sand);
+  margin-bottom: 2px;
+}
+
+.gis-popup-value {
+  color: var(--color-warm);
+  line-height: 1.45;
+}
+
+.gis-popup-subvalue {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.gis-popup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.gis-popup-actions.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gis-map-canvas.leaflet-container a.gis-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.gis-map-canvas.leaflet-container a.gis-btn:hover {
+  transform: translateY(-1px);
+}
+
+.gis-map-canvas.leaflet-container a.gis-btn-maps {
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  color: var(--color-chocolate);
+}
+
+.gis-map-canvas.leaflet-container a.gis-btn-maps:hover {
+  background: var(--color-cream);
+  border-color: var(--color-cream);
+}
+
+.gis-map-canvas.leaflet-container a.gis-btn-wa {
+  background: rgb(16 185 129 / 0.16);
+  border: 1px solid rgb(52 211 153 / 0.48);
+  color: #d1fae5;
+}
+
+.gis-map-canvas.leaflet-container a.gis-btn-wa:hover {
+  background: #10b981;
+  border-color: #10b981;
+  color: #052e16;
+}
+
+.gis-btn-svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .gis-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gis-branch-pills,
+  .gis-actions {
+    justify-content: center;
+  }
+
+  .gis-map-canvas {
+    height: 430px;
+  }
+
+  .gis-legend {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 390px) {
+  .gis-popup-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

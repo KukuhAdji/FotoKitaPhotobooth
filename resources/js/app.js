@@ -84,6 +84,9 @@ function bootFotoKita() {
   initPolicies();
   // Aman pada booking/contact/gallery/location: tidak mencari form yang tidak ada.
   if (document.body.dataset.page === "landing") initLandingPage();
+  if (document.body.dataset.page === "location") {
+    import("./pages/location").then(({ initLocationPage }) => initLocationPage());
+  }
 }
 
 if (document.readyState === "loading") {

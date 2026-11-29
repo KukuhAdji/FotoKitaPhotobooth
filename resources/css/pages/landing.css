@@ -498,6 +498,33 @@
     border-left: 1px solid
       color-mix(in srgb, var(--color-accent) 16%, transparent);
   }
+  /* Tombol kirim ulasan: lebar mengikuti isi, penuh hanya di layar kecil. */
+  .pill.review-submit {
+    display: inline-flex;
+    width: auto;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 11px 22px;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .pill.review-submit .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .pill.review-submit:disabled {
+    transform: none;
+    box-shadow: none;
+  }
+  @media (max-width: 480px) {
+    .pill.review-submit {
+      display: flex;
+      width: 100%;
+      min-height: 46px;
+    }
+  }
   .review-guest-label {
     padding: 6px 9px;
     font-size: 9px;
