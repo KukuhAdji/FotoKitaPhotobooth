@@ -18,11 +18,37 @@
             $whatsappNumber = '62' . substr($whatsappNumber, 1);
         }
 
-        $photoPaths = config('fotokita.photos', ['images/fotokita/photo-01.jpg']);
+        $photoPaths = config('fotokita.photos', [
+            'assets/images/photo-couple.jpg',
+            'assets/images/photo-group.jpg',
+            'assets/images/photo-celebration.jpg',
+        ]);
         if (empty($photoPaths)) {
-            $photoPaths = ['images/fotokita/photo-01.jpg'];
+            $photoPaths = [
+                'assets/images/photo-couple.jpg',
+                'assets/images/photo-group.jpg',
+                'assets/images/photo-celebration.jpg',
+            ];
         }
         $photos = array_map(fn($path) => asset($path), array_values($photoPaths));
+
+        $wallPaths = config('fotokita.wall_photos', [
+            'assets/images/wall-01.jpg',
+            'assets/images/wall-02.jpg',
+            'assets/images/wall-03.jpg',
+            'assets/images/wall-04.jpg',
+            'assets/images/wall-05.jpg',
+            'assets/images/wall-06.jpg',
+            'assets/images/wall-07.jpg',
+            'assets/images/wall-08.jpg',
+            'assets/images/wall-09.jpg',
+            'assets/images/wall-10.jpg',
+        ]);
+        if (empty($wallPaths)) {
+            $wallPaths = $photoPaths;
+        }
+        $wallPhotos = array_map(fn($path) => asset($path), array_values($wallPaths));
+        $statistics = config('fotokita.statistics', []);
     @endphp
 
     <section class="hero relative" aria-labelledby="hero-title">
@@ -30,7 +56,7 @@
             @for ($strip = 0; $strip < 7; $strip++)
                 <div class="wall-strip">
                     @for ($frame = 0; $frame < 4; $frame++)
-                        <img src="{{ $photos[($strip + $frame) % count($photos)] }}" width="420" height="500"
+                        <img src="{{ $wallPhotos[($strip * 4 + $frame) % count($wallPhotos)] }}" width="420" height="500"
                             alt="" decoding="async">
                     @endfor
                     <small>FOTOKITA · MEMORIES</small>
@@ -63,6 +89,18 @@
         </div>
         <div class="shell absolute bottom-7 left-0 right-0 flex items-center justify-between text-[9px] tracking-[.2em] text-muted"
             aria-hidden="true"><span>01 / MAKE A MEMORY</span><span>SCROLL TO EXPLORE ↓</span></div>
+    </section>
+
+    <section aria-label="FotoKita dalam angka" class="shell border-b border-accent/15 py-12 sm:py-14">
+        {{-- Data ilustrasi: sesuaikan angka dan klaim dengan data usaha sebelum dipublikasikan. --}}
+        <dl class="statistics grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+            @foreach ($statistics as $stat)
+                <div class="flex flex-col px-3 text-center">
+                    <dt class="order-2 mt-3 text-[10px] tracking-[.07em] text-muted">{{ $stat['label'] }}</dt>
+                    <dd class="serif stat-number order-1 text-accent">{{ $stat['value'] }}</dd>
+                </div>
+            @endforeach
+        </dl>
     </section>
 
     <section id="about" aria-labelledby="about-title" class="shell py-20 text-center sm:py-24">
@@ -126,19 +164,19 @@
                 antaranya.</p>
         </div>
         <div class="mx-auto mt-14 grid max-w-5xl gap-7 px-3 sm:grid-cols-3 sm:gap-5">
-            <figure class="memory"><img src="{{ $photos[2 % count($photos)] }}"
+            <figure class="memory"><img src="{{ $photos[0] }}"
                     alt="Foto ilustrasi pasangan menikmati momen bersama" width="420" height="500" loading="lazy"
                     decoding="async">
                 <figcaption class="mt-4 flex items-center justify-between gap-2"><span class="serif text-lg italic">Just
                         the two of us.</span><span class="text-[8px] tracking-widest">FOTO KITA</span></figcaption>
             </figure>
-            <figure class="memory"><img src="{{ $photos[0] }}"
+            <figure class="memory"><img src="{{ $photos[1 % count($photos)] }}"
                     alt="Foto ilustrasi sekelompok sahabat tersenyum bersama" width="420" height="500"
                     loading="lazy" decoding="async">
                 <figcaption class="mt-4 flex items-center justify-between gap-2"><span class="serif text-lg italic">The
                         whole gang.</span><span class="text-[8px] tracking-widest">FOTO KITA</span></figcaption>
             </figure>
-            <figure class="memory"><img src="{{ $photos[1 % count($photos)] }}"
+            <figure class="memory"><img src="{{ $photos[2 % count($photos)] }}"
                     alt="Foto ilustrasi teman-teman merayakan kebersamaan" width="420" height="500" loading="lazy"
                     decoding="async">
                 <figcaption class="mt-4 flex items-center justify-between gap-2"><span class="serif text-lg italic">A day

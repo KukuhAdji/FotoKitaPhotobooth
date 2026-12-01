@@ -16,20 +16,29 @@
 
     <section class="shell grid gap-4 border-y border-accent/15 py-10 sm:grid-cols-3 sm:py-14"
         aria-label="Galeri momen FotoKita">
-        <article class="service rounded-xl border border-accent/10 p-6 sm:min-h-64">
-            <p class="eyebrow text-sand">01 / Together</p>
-            <h2 class="serif mt-12 text-3xl">Just the two of us.</h2>
-            <p class="muted mt-3 text-xs leading-6">Momen berdua yang jadi bagian dari cerita hari spesial.</p>
+        <article class="service rounded-xl border border-accent/10 p-6 sm:min-h-64 flex flex-col justify-between">
+            <div>
+                <img src="{{ asset('assets/images/photo-couple.jpg') }}" alt="Momen berdua di photobooth" class="mb-5 h-48 w-full rounded-lg object-cover shadow-md" loading="lazy">
+                <p class="eyebrow text-sand">01 / Together</p>
+                <h2 class="serif mt-4 text-3xl">Just the two of us.</h2>
+                <p class="muted mt-3 text-xs leading-6">Momen berdua yang jadi bagian dari cerita hari spesial.</p>
+            </div>
         </article>
-        <article class="service rounded-xl border border-accent/10 bg-surface/45 p-6 sm:min-h-64">
-            <p class="eyebrow text-sand">02 / The whole gang</p>
-            <h2 class="serif mt-12 text-3xl">All together.</h2>
-            <p class="muted mt-3 text-xs leading-6">Satu bingkai untuk tawa dan kebersamaan bersama sahabat.</p>
+        <article class="service rounded-xl border border-accent/10 bg-surface/45 p-6 sm:min-h-64 flex flex-col justify-between">
+            <div>
+                <img src="{{ asset('assets/images/photo-group.jpg') }}" alt="Foto bersama sahabat" class="mb-5 h-48 w-full rounded-lg object-cover shadow-md" loading="lazy">
+                <p class="eyebrow text-sand">02 / The whole gang</p>
+                <h2 class="serif mt-4 text-3xl">All together.</h2>
+                <p class="muted mt-3 text-xs leading-6">Satu bingkai untuk tawa dan kebersamaan bersama sahabat.</p>
+            </div>
         </article>
-        <article class="service rounded-xl border border-accent/10 p-6 sm:min-h-64">
-            <p class="eyebrow text-sand">03 / A celebration</p>
-            <h2 class="serif mt-12 text-3xl">A day to remember.</h2>
-            <p class="muted mt-3 text-xs leading-6">Kenang kembali suasana acara lewat foto yang bisa dibawa pulang.</p>
+        <article class="service rounded-xl border border-accent/10 p-6 sm:min-h-64 flex flex-col justify-between">
+            <div>
+                <img src="{{ asset('assets/images/photo-celebration.jpg') }}" alt="Momen perayaan kebersamaan" class="mb-5 h-48 w-full rounded-lg object-cover shadow-md" loading="lazy">
+                <p class="eyebrow text-sand">03 / A celebration</p>
+                <h2 class="serif mt-4 text-3xl">A day to remember.</h2>
+                <p class="muted mt-3 text-xs leading-6">Kenang kembali suasana acara lewat foto yang bisa dibawa pulang.</p>
+            </div>
         </article>
     </section>
 
