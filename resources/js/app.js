@@ -87,6 +87,9 @@ function bootFotoKita() {
   if (document.body.dataset.page === "location") {
     import("./pages/location").then(({ initLocationPage }) => initLocationPage());
   }
+  if (document.body.dataset.page === "contact") {
+    import("./pages/contact").then(({ initContactPage }) => initContactPage());
+  }
 }
 
 if (document.readyState === "loading") {

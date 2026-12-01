@@ -4,6 +4,22 @@ return [
     // Isi nomor asli di .env. Kosong: pengguna tetap dapat menyalin draf pesan.
     'whatsapp' => env('FOTOKITA_WHATSAPP', ''),
 
+    // Data kontak & media sosial sementara (dummy) untuk halaman /contact.
+    // Ganti via .env atau langsung di array ini saat nomor WA, email, IG, & TikTok resmi tersedia.
+    'contact' => [
+        'whatsapp' => env('FOTOKITA_CONTACT_WHATSAPP', env('FOTOKITA_WHATSAPP', '6281234567890')),
+        'whatsapp_display' => env('FOTOKITA_CONTACT_WHATSAPP_DISPLAY', '0812-3456-7890'),
+        'email' => env('FOTOKITA_CONTACT_EMAIL', 'kerjasama@fotokitaphotobooth.id'),
+        'instagram' => [
+            'handle' => env('FOTOKITA_INSTAGRAM_HANDLE', '@fotokitaphotobooth'),
+            'url' => env('FOTOKITA_INSTAGRAM_URL', 'https://www.instagram.com/fotokitaphotobooth/'),
+        ],
+        'tiktok' => [
+            'handle' => env('FOTOKITA_TIKTOK_HANDLE', '@fotokitaphotobooth'),
+            'url' => env('FOTOKITA_TIKTOK_URL', 'https://www.tiktok.com/@fotokitaphotobooth'),
+        ],
+    ],
+
     // Path relatif terhadap public/. Ganti foto contoh dengan dokumentasi bisnis.
     'photos' => [
         'assets/images/photo-couple.jpg',
