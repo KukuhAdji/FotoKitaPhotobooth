@@ -2,6 +2,7 @@
 @import "tailwindcss" source(none);
 @import "./pages/landing.css";
 @import "./pages/location.css";
+@import "./pages/gallery.css";
 
 @source "../views/**/*.blade.php";
 @source "../js/**/*.js";

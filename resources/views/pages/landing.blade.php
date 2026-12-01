@@ -48,20 +48,25 @@
             $wallPaths = $photoPaths;
         }
         $wallPhotos = array_map(fn($path) => asset($path), array_values($wallPaths));
-        $statistics = config('fotokita.statistics', []);
     @endphp
 
     <section class="hero relative" aria-labelledby="hero-title">
         <div class="photo-wall" aria-hidden="true">
-            @for ($strip = 0; $strip < 7; $strip++)
-                <div class="wall-strip">
-                    @for ($frame = 0; $frame < 4; $frame++)
-                        <img src="{{ $wallPhotos[($strip * 4 + $frame) % count($wallPhotos)] }}" width="420" height="500"
-                            alt="" decoding="async">
-                    @endfor
-                    <small>FOTOKITA · MEMORIES</small>
-                </div>
-            @endfor
+            <div class="photo-wall-track">
+                @for ($copy = 0; $copy < 2; $copy++)
+                    <div class="photo-wall-group">
+                        @for ($strip = 0; $strip < 8; $strip++)
+                            <div class="wall-strip">
+                                @for ($frame = 0; $frame < 4; $frame++)
+                                    <img src="{{ $wallPhotos[($strip * 4 + $frame) % count($wallPhotos)] }}" width="420"
+                                        height="500" alt="" decoding="async">
+                                @endfor
+                                <small>FOTOKITA · MEMORIES</small>
+                            </div>
+                        @endfor
+                    </div>
+                @endfor
+            </div>
         </div>
         <div class="absolute inset-0 -z-2 bg-black/40" aria-hidden="true"></div>
         <div class="hero-shade" aria-hidden="true"></div>
@@ -89,18 +94,6 @@
         </div>
         <div class="shell absolute bottom-7 left-0 right-0 flex items-center justify-between text-[9px] tracking-[.2em] text-muted"
             aria-hidden="true"><span>01 / MAKE A MEMORY</span><span>SCROLL TO EXPLORE ↓</span></div>
-    </section>
-
-    <section aria-label="FotoKita dalam angka" class="shell border-b border-accent/15 py-12 sm:py-14">
-        {{-- Data ilustrasi: sesuaikan angka dan klaim dengan data usaha sebelum dipublikasikan. --}}
-        <dl class="statistics grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-            @foreach ($statistics as $stat)
-                <div class="flex flex-col px-3 text-center">
-                    <dt class="order-2 mt-3 text-[10px] tracking-[.07em] text-muted">{{ $stat['label'] }}</dt>
-                    <dd class="serif stat-number order-1 text-accent">{{ $stat['value'] }}</dd>
-                </div>
-            @endforeach
-        </dl>
     </section>
 
     <section id="about" aria-labelledby="about-title" class="shell py-20 text-center sm:py-24">

@@ -90,6 +90,9 @@ function bootFotoKita() {
   if (document.body.dataset.page === "contact") {
     import("./pages/contact").then(({ initContactPage }) => initContactPage());
   }
+  if (document.body.dataset.page === "gallery") {
+    import("./pages/gallery").then(({ initGalleryPage }) => initGalleryPage());
+  }
 }
 
 if (document.readyState === "loading") {
