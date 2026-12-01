@@ -14,7 +14,6 @@ class PrimaryNavigationTest extends TestCase
 
         foreach ([
             'Home' => route('home'),
-            'About' => route('about'),
             'Services' => route('services'),
             'Gallery' => route('gallery'),
             'Our Location' => route('location'),
@@ -23,6 +22,8 @@ class PrimaryNavigationTest extends TestCase
             $response->assertSee('href="'.$url.'"', false);
             $response->assertSee('>'.$label.'</a>', false);
         }
+
+        $response->assertDontSee('>About</a>', false);
     }
 
     public function test_each_primary_page_renders_its_own_content(): void

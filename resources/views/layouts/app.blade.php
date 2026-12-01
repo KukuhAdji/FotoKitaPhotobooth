@@ -65,8 +65,6 @@
             <nav aria-label="Navigasi utama" class="hidden items-center gap-7 lg:flex">
                 <a class="nav-link" href="{{ $homeUrl }}"
                     @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
-                <a class="nav-link" href="{{ $aboutUrl }}"
-                    @if (request()->routeIs('about')) aria-current="page" @endif>About</a>
                 <a class="nav-link" href="{{ $servicesUrl }}"
                     @if (request()->routeIs('services')) aria-current="page" @endif>Services</a>
                 <a class="nav-link" href="{{ $galleryUrl }}"
@@ -94,8 +92,6 @@
             <div class="shell grid gap-1 py-4">
                 <a class="nav-link !py-3" href="{{ $homeUrl }}"
                     @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
-                <a class="nav-link !py-3" href="{{ $aboutUrl }}"
-                    @if (request()->routeIs('about')) aria-current="page" @endif>About</a>
                 <a class="nav-link !py-3" href="{{ $servicesUrl }}"
                     @if (request()->routeIs('services')) aria-current="page" @endif>Services</a>
                 <a class="nav-link !py-3" href="{{ $galleryUrl }}"
